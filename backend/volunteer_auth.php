@@ -30,21 +30,22 @@ if ($action === 'login') {
     if (!$email || $password === '') fail('Please enter your email and password.');
 
     $key = loginKey('volunteer', $email);
-    checkLoginLimit($pdo, $key);
+    checkLoginLimit($key);
     $st = $pdo->prepare('SELECT id, password, status FROM volunteers WHERE email = ? LIMIT 1');
     $st->execute([$email]);
     $v = $st->fetch();
     if (!$v || !passwordMatches($password, $v['password'])) {
-        noteFailedLogin($pdo, $key);
+        noteFailedLogin($key);
         fail('Invalid email or password.', 401);
     }
     if ($v['status'] !== 'approved') {
         fail('Your account is not approved yet. Please wait for YADO to approve it.', 403);
     }
-    if (needsHash($v['password'])) {
+    // Not before the database update, so that going back to the old site stays possible.
+    if (needsHash($v['password']) && dbReady($pdo)) {
         $pdo->prepare('UPDATE volunteers SET password = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $v['id']]);
     }
-    clearFailedLogins($pdo, $key);
+    clearFailedLogins($key);
     session_regenerate_id(true);
     $_SESSION['volunteer_id'] = $v['id'];
     respond(['success' => true, 'volunteer' => volunteer($pdo, $v['id'])]);

@@ -7,25 +7,32 @@ Website and admin dashboard of the Youth Awareness and Development Organization,
 - `src/data/defaults.json` first content of the website. It is copied into the database once; after that, edit content at `/admin`.
 - `public/.htaccess` routing for Apache / LiteSpeed.
 
-## Build
+## How it goes online
 
-```sh
-npm install
-npm run build
+1. Push to `main`.
+2. GitHub Actions (`.github/workflows/deploy.yml`) builds the website and commits the finished files to the `deploy` branch.
+3. Hostinger publishes the `deploy` branch in `public_html`. Never connect `main`, and never edit `deploy` by hand.
+
+A deployment **deletes** everything in `public_html` that is not in the `deploy` branch. Keep nothing private or hand-made there.
+
+## Private data
+
+Passwords and uploads stay outside `public_html` and outside Git, in a folder next to it:
+
+```
+domains/y-ado.org/
+  public_html/          the website, replaced by every deployment
+  yado-private/
+    config.php          database login, see backend/config.example.php
+    uploads/            CVs, receipts, photos
+    logins/             failed login counters, created automatically
 ```
 
-`dist/` then holds the complete site, including `dist/backend/`.
+## Database
 
-## Put it online (Hostinger)
+Nothing changes the database by itself. If the database is older than the code, the website shows its built-in texts and `/admin` shows an "Update the database" button to a logged-in admin. It only adds tables and columns, and running it again does nothing. Make a backup first.
 
-1. In hPanel, back up `public_html` and export the database in phpMyAdmin.
-2. Copy `backend/config.example.php` to `backend/config.php` and fill in the database details. This file is private and is not in Git.
-3. Run `npm run build` and upload everything inside `dist/` to `public_html`, hidden `.htaccess` files included.
-   Do not delete `public_html/backend/uploads`: it holds volunteer CVs, photos and receipts.
-4. Open the website once. The database upgrades itself: it adds tables and columns and keeps all existing rows.
-5. Log in at `/admin` and change the password.
-
-The first admin of a new, empty database is added in phpMyAdmin: insert a row in the `admin` table with an email and a password. The password is encrypted at the first login.
+The first admin of a new, empty database: create the `admin` table from `backend/migrate.php` in phpMyAdmin and insert a row with an email and a password. The password is encrypted at the first login after the update.
 
 ## Work locally
 

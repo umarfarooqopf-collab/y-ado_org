@@ -102,6 +102,7 @@ function idList(array $b): array {
 // ── Downloads (GET) ─────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     requireAdmin($pdo);
+    if (!dbReady($pdo)) fail('Please update the database first.', 409);
     $box = inbox((string) ($_GET['type'] ?? ''));
 
     if (($_GET['action'] ?? '') === 'file' && $box['file']) {
@@ -146,7 +147,7 @@ $action = (string) ($b['action'] ?? '');
 // ── Login ───────────────────────────────────────────────────
 if ($action === 'me') {
     $a = currentAdmin($pdo);
-    respond(['success' => true, 'admin' => $a ? ['email' => $a['email']] : null]);
+    respond(['success' => true, 'admin' => $a ? ['email' => $a['email']] : null, 'needs_update' => $a && !dbReady($pdo)]);
 }
 
 if ($action === 'login') {
@@ -155,19 +156,20 @@ if ($action === 'login') {
     if (!$email || $password === '') fail('Please enter your email and password.');
 
     $key = loginKey('admin', $email);
-    checkLoginLimit($pdo, $key);
+    checkLoginLimit($key);
     $st = $pdo->prepare('SELECT id, email, password FROM admin WHERE email = ? LIMIT 1');
     $st->execute([$email]);
     $a = $st->fetch();
     if (!$a || !passwordMatches($password, $a['password'])) {
-        noteFailedLogin($pdo, $key);
+        noteFailedLogin($key);
         fail('Wrong email or password.', 401);
     }
-    if (needsHash($a['password'])) {
+    // Not before the database update, so that going back to the old site stays possible.
+    if (needsHash($a['password']) && dbReady($pdo)) {
         $a['password'] = password_hash($password, PASSWORD_DEFAULT);
         $pdo->prepare('UPDATE admin SET password = ? WHERE id = ?')->execute([$a['password'], $a['id']]);
     }
-    clearFailedLogins($pdo, $key);
+    clearFailedLogins($key);
     startSession();
     session_regenerate_id(true);
     $_SESSION['admin_id']  = $a['id'];
@@ -176,6 +178,14 @@ if ($action === 'login') {
 }
 
 $admin = requireAdmin($pdo);
+
+// ── Database update (one button, only for a logged-in admin) ─
+if ($action === 'db_update') {
+    if (($b['backup'] ?? null) !== true) fail('Please make a backup first, then tick the box.');
+    set_time_limit(120);
+    respond(['success' => true, 'changed' => updateDatabase($pdo)]);
+}
+if ($action !== 'logout' && !dbReady($pdo)) fail('Please update the database first.', 409);
 
 switch ($action) {
 

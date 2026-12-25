@@ -3,7 +3,7 @@ import { FormStatus, type Status } from "@/components/FormStatus";
 import { TextField } from "@/components/Field";
 import { apiPost, errorText } from "@/lib/api";
 
-const AdminLogin = ({ onLogin }: { onLogin: (email: string) => void }) => {
+const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -12,8 +12,8 @@ const AdminLogin = ({ onLogin }: { onLogin: (email: string) => void }) => {
     setBusy(true);
     setStatus(null);
     try {
-      const r = await apiPost<{ admin: { email: string } }>("admin.php", { action: "login", email: d.get("email"), password: d.get("password") });
-      onLogin(r.admin.email);
+      await apiPost("admin.php", { action: "login", email: d.get("email"), password: d.get("password") });
+      onLogin();
     } catch (err) {
       setStatus({ ok: false, text: errorText(err) });
       setBusy(false);

@@ -16,8 +16,8 @@ function copyBackend(): Plugin {
       const to = path.resolve(__dirname, "dist/backend");
       fs.cpSync(from, to, {
         recursive: true,
-        // Never ship real uploads, only the rules that protect the folder.
-        filter: (src) => !/[\\/]uploads[\\/](?!\.htaccess$)/.test(src),
+        // Private data never goes into the website folder: it lives in yado-private.
+        filter: (src) => !/[\\/]backend[\\/](uploads|logins|config(\.example)?\.php|.*\.(sql|sqlite))($|[\\/])/.test(src),
       });
       fs.copyFileSync(path.resolve(__dirname, "src/data/defaults.json"), path.join(to, "seed.json"));
     },

@@ -6,6 +6,12 @@ require_once __DIR__ . '/db.php';
 
 /** Everything a visitor may see: settings plus published items. */
 function publicContent(PDO $pdo): array {
+    if (!dbReady($pdo)) { // before the database update: the built-in texts
+        $seed = seedContent();
+        return ['settings' => $seed['settings'], 'items' => array_values(array_map(
+            fn($i) => ['id' => $i['id'], 'type' => $i['type'], 'data' => $i['data']],
+            array_filter($seed['items'], fn($i) => $i['published'])))];
+    }
     $settings = [];
     foreach ($pdo->query("SELECT k, v FROM site_settings WHERE k <> 'schema_version'") as $r) {
         $settings[$r['k']] = json_decode($r['v'], true);

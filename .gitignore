@@ -4,11 +4,18 @@ dist
 *.log
 *.zip
 
-# Private: database password, uploaded CVs and receipts
-backend/config.php
-backend/uploads/*
-!backend/uploads/.htaccess
+# Private: passwords, database dumps, uploaded CVs and receipts
+config.php
 .env*
+!.env.example
+*.sql
+*.sql.*
+*.sqlite
+*.sqlite3
+*.dump
+uploads/
+logins/
+yado-private/
 
 # Local only: backup of the old site and raw photos
 _originals

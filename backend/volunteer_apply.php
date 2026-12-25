@@ -15,6 +15,7 @@ if (!$name || !$email || !$motivation) fail('Please fill in your name, email and
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Please enter a valid email address.');
 
 $pdo = getDB(); // make sure the database is reachable before storing the file
+requireReady($pdo);
 $cv  = null;
 if (!empty($_FILES['cv']['name'])) {
     $cv = saveUpload($_FILES['cv'], 'private', 'cv', ['pdf', 'doc', 'docx', 'txt', 'rtf', 'png', 'jpg', 'jpeg'], 10);

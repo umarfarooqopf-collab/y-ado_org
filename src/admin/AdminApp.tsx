@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { admin, LOGGED_OUT } from "./api";
 import { failed, LoadError, Loading } from "./ui";
 import AdminLogin from "./AdminLogin";
+import DatabaseUpdate from "./DatabaseUpdate";
 import Overview from "./Overview";
 import Inbox from "./Inbox";
 import ContentPage from "./ContentPage";
@@ -43,14 +44,18 @@ const AdminApp = () => {
   const { pathname } = useLocation();
   // undefined: still checking, null: logged out
   const [email, setEmail] = useState<string | null | undefined>(undefined);
+  const [needsUpdate, setNeedsUpdate] = useState(false);
   const [error, setError] = useState("");
   const [data, setData] = useState<OverviewData | null>(null);
   const [open, setOpen] = useState(false);
 
   const check = useCallback(() => {
     setError("");
-    apiPost<{ admin: { email: string } | null }>("admin.php", { action: "me" })
-      .then((r) => setEmail(r.admin?.email ?? null))
+    apiPost<{ admin: { email: string } | null; needs_update: boolean }>("admin.php", { action: "me" })
+      .then((r) => {
+        setNeedsUpdate(r.needs_update);
+        setEmail(r.admin?.email ?? null);
+      })
       .catch((e) => setError(errorText(e)));
   }, []);
   useEffect(check, [check]);
@@ -66,12 +71,12 @@ const AdminApp = () => {
   }, []);
   useEffect(() => {
     setOpen(false);
-    if (email) refresh();
-  }, [email, pathname, refresh]);
+    if (email && !needsUpdate) refresh();
+  }, [email, needsUpdate, pathname, refresh]);
 
   if (error) return <div className="wrap py-16"><LoadError error={error} retry={check} /></div>;
   if (email === undefined) return <div className="wrap py-16"><Loading /></div>;
-  if (email === null) return <AdminLogin onLogin={setEmail} />;
+  if (email === null) return <AdminLogin onLogin={check} />;
 
   const logout = async () => {
     try {
@@ -82,6 +87,8 @@ const AdminApp = () => {
       failed(e);
     }
   };
+
+  if (needsUpdate) return <DatabaseUpdate email={email} onDone={check} onLogout={logout} />;
 
   return (
     <div className="min-h-screen bg-secondary lg:pl-72">

@@ -1,9 +1,16 @@
 <?php
 // ============================================================
-//  YADO – private settings.
-//  1. Copy this file and name the copy  config.php
-//  2. Fill in the database details from hPanel → Databases
-//  config.php is never committed to GitHub: keep it private.
+//  YADO – private settings (example without real passwords)
+//
+//  On Hostinger: name the copy  config.php  and put it in the
+//  folder  yado-private , which stands NEXT TO public_html:
+//
+//    domains/y-ado.org/public_html/            the website
+//    domains/y-ado.org/yado-private/config.php this file
+//    domains/y-ado.org/yado-private/uploads/   CVs, photos, receipts
+//
+//  Fill in the details from hPanel → Databases.
+//  config.php is never committed to GitHub.
 // ============================================================
 return [
     'db_host' => 'localhost',

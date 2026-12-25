@@ -1,0 +1,56 @@
+# Builds the website and puts the finished files on the "deploy" branch.
+# Hostinger publishes that branch. Never edit the deploy branch by hand.
+name: Build website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm run build
+
+      - name: Check the PHP files
+        run: find dist/backend -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Stop if something is missing or private
+        run: |
+          for f in index.html .htaccess backend/.htaccess backend/page.php backend/admin.php backend/file.php backend/seed.json; do
+            test -s "dist/$f" || { echo "Missing: $f"; exit 1; }
+          done
+          bad=$(find dist \( -name 'config.php' -o -name '.env*' -o -name '*.sql' -o -name '*.sqlite*' -o -name uploads \) -print)
+          test -z "$bad" || { echo "Private files in the build: $bad"; exit 1; }
+
+      - name: Update the deploy branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/deploy; then
+            git fetch origin deploy
+            git worktree add -B deploy ../site origin/deploy
+          else
+            git worktree add --detach ../site
+            git -C ../site checkout --orphan deploy
+          fi
+          rsync -a --delete --exclude=/.git dist/ ../site/
+          cd ../site
+          git add -A --force
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "Website built from ${GITHUB_SHA::7}"
+          git push origin deploy

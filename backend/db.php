@@ -1,19 +1,27 @@
 <?php
 // ============================================================
 //  YADO – shared backend helpers
-//  Database details live in config.php (see config.example.php)
+//
+//  Private data (database login, uploads) lives in the folder
+//  "yado-private" NEXT TO public_html, where neither visitors
+//  nor a new deployment can reach it. See config.example.php.
+//  Only for work on your own computer: backend/config.php.
 // ============================================================
 
-define('UPLOAD_DIR', __DIR__ . '/uploads/');
+define('PRIVATE_DIR', dirname(__DIR__, 2) . '/yado-private');
+define('DATA_DIR', is_file(PRIVATE_DIR . '/config.php') ? PRIVATE_DIR : __DIR__);
+define('UPLOAD_DIR', DATA_DIR . '/uploads/');
 define('SITE_ORIGIN', 'https://y-ado.org');
+
+require_once __DIR__ . '/migrate.php';
 
 // ── Database ────────────────────────────────────────────────
 function getDB(): PDO {
     static $pdo = null;
     if ($pdo === null) {
-        $file = __DIR__ . '/config.php';
+        $file = DATA_DIR . '/config.php';
         if (!is_file($file)) {
-            throw new RuntimeException('backend/config.php is missing');
+            throw new RuntimeException('config.php is missing: expected ' . PRIVATE_DIR . '/config.php');
         }
         $c   = require $file;
         $dsn = 'mysql:host=' . $c['db_host'] . ';port=' . ($c['db_port'] ?? 3306)
@@ -23,10 +31,13 @@ function getDB(): PDO {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES   => false,
         ]);
-        require_once __DIR__ . '/migrate.php';
-        ensureSchema($pdo);
     }
     return $pdo;
+}
+
+/** Stops here while the database still waits for the update button in admin. */
+function requireReady(PDO $pdo): void {
+    if (!dbReady($pdo)) fail('This form is being updated and will be back shortly. Please try again later or email us.', 503);
 }
 
 // ── API bootstrap: JSON output, no caching, safe errors ─────
@@ -144,28 +155,39 @@ function loginKey(string $kind, string $email): string {
     return hash('sha256', $kind . '|' . strtolower($email) . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
 }
 
-function checkLoginLimit(PDO $pdo, string $key): void {
-    $pdo->exec('DELETE FROM login_attempts WHERE created_at < NOW() - INTERVAL 15 MINUTE');
-    $st = $pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE k = ?');
-    $st->execute([$key]);
-    if ((int) $st->fetchColumn() >= 8) {
+// Failed logins are counted in small files (one byte per failure), not in the
+// database, so logging in works before the database update too.
+function loginFile(string $key): string {
+    $dir = DATA_DIR . '/logins';
+    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    return "$dir/$key";
+}
+
+function checkLoginLimit(string $key): void {
+    $f = loginFile($key);
+    if (is_file($f) && filemtime($f) < time() - 900) @unlink($f);
+    clearstatcache();
+    if (is_file($f) && filesize($f) >= 8) {
         fail('Too many failed attempts. Please wait 15 minutes and try again.', 429);
     }
 }
 
-function noteFailedLogin(PDO $pdo, string $key): void {
-    $pdo->prepare('INSERT INTO login_attempts (k) VALUES (?)')->execute([$key]);
+function noteFailedLogin(string $key): void {
+    if (@file_put_contents(loginFile($key), 'x', FILE_APPEND | LOCK_EX) === false) {
+        error_log('[YADO] Cannot write to ' . DATA_DIR . '/logins: failed logins are not limited');
+    }
 }
 
-function clearFailedLogins(PDO $pdo, string $key): void {
-    $pdo->prepare('DELETE FROM login_attempts WHERE k = ?')->execute([$key]);
+function clearFailedLogins(string $key): void {
+    $f = loginFile($key);
+    if (is_file($f)) @unlink($f);
 }
 
 // ── Uploads ─────────────────────────────────────────────────
 /**
  * Checks and stores one uploaded file.
  * $folder: 'private' (only admins can open it), 'site' or 'volunteers' (public).
- * Returns the path relative to backend/uploads/, e.g. "private/cv_ab12.pdf".
+ * Returns the path relative to the uploads folder, e.g. "private/cv_ab12.pdf".
  */
 function saveUpload(array $file, string $folder, string $prefix, array $allowed, int $maxMb): string {
     $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
