@@ -1,1 +1,0 @@
-import{j as e}from"./index-DVW5zA4i.js";const l=({title:s,text:x,children:t})=>e.jsx("header",{className:"bg-primary text-white",children:e.jsxs("div",{className:"wrap py-14 md:py-20",children:[e.jsx("h1",{className:"max-w-3xl text-4xl md:text-6xl",children:s}),x&&e.jsx("p",{className:"mt-4 max-w-2xl text-lg text-white/85 md:text-xl",children:x}),t]})});export{l as P};

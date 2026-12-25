@@ -1,0 +1,1 @@
+import{r as s,i as u}from"./react-SZPyDhhT.js";import{t as e}from"./index-DgOgV7II.js";var f=u.useId||(()=>{}),c=0;function p(t){const[r,a]=s.useState(f());return e(()=>{t||a(o=>o??String(c++))},[t]),t||(r?`radix-${r}`:"")}export{p as u};
