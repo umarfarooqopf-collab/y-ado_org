@@ -42,3 +42,10 @@ Needs PHP 8 and MySQL. Create `backend/config.php`, then:
 php -S localhost:8000   # in this folder
 npm run dev             # http://localhost:8080
 ```
+
+## Photos
+
+Every photo is served as WebP at 400, 800 and 1600 px wide plus its full original width, never enlarged.
+
+- **Uploaded in the admin:** nothing to do. The copies are made at upload (older uploads: at the first visit) and kept in `yado-private/uploads/sizes/`. Originals are never changed.
+- **Built into the site (`public/`):** put the better original in `_originals/photos/` under the same path as in `public/` (for example `_originals/photos/media/events/previous/CVE1.jpg`), run `npm run images`, commit and push.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import type { Item, Slide } from "@/lib/site";
 
 const control =
@@ -42,7 +42,7 @@ const HeroSlider = ({ slides }: { slides: Item<Slide>[] }) => {
         <div className="flex h-full touch-pan-y">
           {slides.map((s, i) => (
             <div key={s.id} aria-hidden={i !== index} className="relative aspect-[16/9] min-w-0 flex-[0_0_100%] lg:aspect-auto lg:h-full">
-              <Img src={s.image} alt={s.caption} eager={i === 0} sizes="(min-width: 1024px) 60vw, 100vw" className="absolute inset-0 h-full w-full object-cover" />
+              <Img src={s.image} alt={s.caption} eager={i === 0} sizes={(r) => `(min-width: 1024px) max(55vw, ${Math.round(620 * r)}px), ${cover(16 / 9, "100vw")(r)}`} className="absolute inset-0 h-full w-full object-cover" />
             </div>
           ))}
         </div>

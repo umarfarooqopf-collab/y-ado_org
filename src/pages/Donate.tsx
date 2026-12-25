@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, FileText, Landmark, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import DonateWays from "@/components/DonateWays";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import PageHeader from "@/components/PageHeader";
 import { BotTrap, FormStatus } from "@/components/FormStatus";
 import { TextArea, TextField } from "@/components/Field";
@@ -53,7 +53,7 @@ const Donate = () => {
           </ul>
         </div>
         <figure>
-          <Img src="/media/events/previous/flood-relief-buner1.jpg" alt="YADO volunteers giving relief items to children beside a loaded truck" className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <Img src="/media/events/previous/flood-relief-buner1.jpg" alt="YADO volunteers giving relief items to children beside a loaded truck" sizes={cover(4 / 3, "(min-width: 1024px) 515px, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />
           <figcaption className="mt-2 text-muted-foreground">Flood relief distribution in Buner, August 2025</figcaption>
         </figure>
         {breakdown.length > 0 && (

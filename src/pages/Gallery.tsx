@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import PageHeader from "@/components/PageHeader";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useItems, useTitle } from "@/lib/site";
@@ -21,7 +21,7 @@ const Gallery = () => {
           {photos.map((p, i) => (
             <li key={p.id}>
               <button type="button" onClick={() => setOpen(i)} aria-label={`Enlarge: ${p.caption || `photo ${i + 1}`}`} className="group block w-full overflow-hidden rounded-lg">
-                <Img src={p.image} alt={p.caption} sizes="(min-width: 768px) 350px, 50vw" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <Img src={p.image} alt={p.caption} sizes={cover(4 / 3, "(min-width: 768px) 365px, 50vw")} className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </button>
             </li>
           ))}
@@ -34,7 +34,7 @@ const Gallery = () => {
         >
           {current && (
             <>
-              <Img src={current.image} alt={current.caption} eager sizes="100vw" className="max-h-[75vh] w-full rounded object-contain" />
+              <Img src={current.image} alt={current.caption} eager sizes={(r) => `min(100vw, 984px, ${Math.round(75 * r)}vh)`} className="max-h-[75vh] w-full rounded object-contain" />
               <div className="flex items-center justify-between gap-4 pr-8 sm:pr-0">
                 <DialogTitle className="font-sans text-lg font-semibold">{current.caption || "Photo"}</DialogTitle>
                 <DialogDescription className="sr-only">Use the arrow buttons to see more photos.</DialogDescription>

@@ -14,6 +14,7 @@ define('UPLOAD_DIR', DATA_DIR . '/uploads/');
 define('SITE_ORIGIN', 'https://y-ado.org');
 
 require_once __DIR__ . '/migrate.php';
+require_once __DIR__ . '/images.php';
 
 // ── Database ────────────────────────────────────────────────
 function getDB(): PDO {
@@ -216,6 +217,8 @@ function saveUpload(array $file, string $folder, string $prefix, array $allowed,
     if (!move_uploaded_file($file['tmp_name'], "$dir/$name")) {
         throw new RuntimeException("Cannot save upload to $dir");
     }
+    // Public pictures get their sharp WebP copies now, so the first visitor does not wait.
+    if ($folder !== 'private' && ($i = imageInfo("$dir/$name"))) makeImageSizes("$folder/$name", imageWidths($i['w']), $i);
     return "$folder/$name";
 }
 

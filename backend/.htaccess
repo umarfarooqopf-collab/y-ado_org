@@ -8,14 +8,14 @@ Options -Indexes
   RewriteBase /backend/
   # Settings, helpers, data and hidden files are never public
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(config|config\.example|db|migrate)\.php$ - [F,L]
+  RewriteRule ^(config|config\.example|db|migrate|images)\.php$ - [F,L]
   RewriteRule \.(sql|sqlite|json|md|log|ini|bak|env)$ - [F,NC,L]
   RewriteRule ^logins(/|$) - [F,L]
   # Uploaded files are kept outside this folder; file.php decides what is public
   RewriteRule ^uploads/(.*)$ file.php?f=$1 [L]
 </IfModule>
 
-<FilesMatch "^\.|^(config|config\.example|db|migrate)\.php$|\.(sql|sqlite|json|md|log|ini|bak|env)$|^cv_|^donation_|_donation\.">
+<FilesMatch "^\.|^(config|config\.example|db|migrate|images)\.php$|\.(sql|sqlite|json|md|log|ini|bak|env)$|^cv_|^donation_|_donation\.">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import { useItems, useSettings, useTitle } from "@/lib/site";
 
 const About = () => {
@@ -15,7 +15,7 @@ const About = () => {
           <h2 className="h-section">Our story</h2>
           {[...about.story.split("\n\n"), about.impact].filter(Boolean).map((p) => <p key={p.slice(0, 40)} className="mt-5 max-w-prose text-lg">{p}</p>)}
         </div>
-        {about.image && <Img src={about.image} alt="Participants at a YADO seminar" eager className="aspect-[4/3] w-full rounded-lg object-cover" />}
+        {about.image && <Img src={about.image} alt="Participants at a YADO seminar" eager sizes={cover(4 / 3, "(min-width: 1024px) 490px, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />}
       </section>
       <section className="section bg-secondary">
         <div className="wrap grid gap-12 md:grid-cols-2">
@@ -35,7 +35,7 @@ const About = () => {
           <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {focus.map((f) => (
               <li key={f.id} className="group relative">
-                <Img src={f.image} alt="" sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[3/2] w-full rounded-lg object-cover" />
+                <Img src={f.image} alt="" sizes={cover(3 / 2, "(min-width: 1024px) 250px, (min-width: 640px) 50vw, 100vw")} className="aspect-[3/2] w-full rounded-lg object-cover" />
                 <h3 className="mt-4 text-2xl text-primary"><Link to={`/focus/${f.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:underline-offset-4">{f.title}</Link></h3>
                 <p className="mt-2">{f.summary}</p>
               </li>

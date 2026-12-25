@@ -25,7 +25,7 @@ const Volunteers = () => {
         <ul className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((v) => (
             <li key={v.id} className="flex gap-4">
-              <Photo src={v.photo} name={v.name} className="h-24 w-24 shrink-0 rounded-full" />
+              <Photo src={v.photo} name={v.name} sizes="96px" className="h-24 w-24 shrink-0 rounded-full" />
               <div className="min-w-0">
                 <h2 className="text-xl text-primary">{v.name}</h2>
                 <p className="font-semibold text-muted-foreground">{v.skills}</p>

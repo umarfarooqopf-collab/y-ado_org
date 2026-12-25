@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, Mail, MapPin, Phone } from "lucide-react";
 import HeroSlider from "@/components/HeroSlider";
 import CountUp from "@/components/CountUp";
 import Reveal from "@/components/Reveal";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import Photo from "@/components/Photo";
 import EventCard, { EventMeta } from "@/components/EventCard";
 import FaqList from "@/components/FaqList";
@@ -86,7 +86,7 @@ const Index = () => {
             {about.story.split("\n\n").map((p) => <p key={p.slice(0, 40)} className="mt-5 max-w-prose text-lg">{p}</p>)}
             <p className="mt-5"><More to="/about">Read more about YADO</More></p>
           </div>
-          {about.image && <Img src={about.image} alt="Participants at a YADO seminar" className="aspect-[4/3] w-full rounded-lg object-cover" />}
+          {about.image && <Img src={about.image} alt="Participants at a YADO seminar" sizes={cover(4 / 3, "(min-width: 1024px) 490px, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />}
         </Reveal>
         <Reveal className="wrap mt-14">
           <div className="grid gap-10 border-t pt-10 md:grid-cols-3">
@@ -116,7 +116,7 @@ const Index = () => {
             <div className="grid gap-5 sm:grid-cols-2">
               {focus.map((f) => (
                 <Link key={f.id} to={`/focus/${f.slug}`} className="group grid overflow-hidden rounded-lg bg-white ring-1 ring-border transition-shadow hover:shadow-lg lg:grid-cols-[2fr_3fr]">
-                  <Img src={f.image} alt="" sizes="(min-width: 1024px) 230px, (min-width: 640px) 50vw, 100vw" className="aspect-[16/9] h-full w-full object-cover lg:aspect-auto" />
+                  <Img src={f.image} alt="" sizes={(r) => `(min-width: 1024px) max(215px, ${Math.round(280 * r)}px), ${cover(16 / 9, "(min-width: 640px) 50vw, 100vw")(r)}`} className="aspect-[16/9] h-full w-full object-cover lg:aspect-auto" />
                   <div className="p-6">
                     <h3 className="text-2xl text-primary">{f.title}</h3>
                     <p className="mt-2">{f.summary}</p>
@@ -146,7 +146,7 @@ const Index = () => {
             )}
             {lead && (
               <article className="group relative grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-center lg:gap-12">
-                {lead.images[0] && <Img src={lead.images[0]} alt="" sizes="(min-width: 1024px) 640px, 100vw" className="aspect-[4/3] w-full rounded-lg object-cover" />}
+                {lead.images[0] && <Img src={lead.images[0]} alt="" sizes={cover(4 / 3, "(min-width: 1024px) 625px, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />}
                 <div>
                   <h3 className="text-3xl text-primary md:text-4xl">
                     <Link to={`/events/${lead.id}`} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{lead.title}</Link>
@@ -211,7 +211,7 @@ const Index = () => {
               {partners.map((p) => {
                 const inner = (
                   <>
-                    <img src={p.logo} alt="" loading="lazy" className="mx-auto h-20 w-28 object-contain" />
+                    <Img src={p.logo} alt="" sizes="112px" className="mx-auto h-20 w-28 object-contain" />
                     <span className="mt-3 block text-base leading-snug text-muted-foreground">{p.name}</span>
                   </>
                 );
@@ -249,7 +249,7 @@ const Index = () => {
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
               {team.slice(0, 4).map((m) => (
                 <li key={m.id}>
-                  <Photo src={m.photo} name={m.name} className="aspect-[4/5] w-full rounded-lg !bg-white" />
+                  <Photo src={m.photo} name={m.name} sizes="(min-width: 1024px) 260px, 50vw" className="aspect-[4/5] w-full rounded-lg !bg-white" />
                   <h3 className="mt-3 text-xl text-primary">{m.name}</h3>
                   <p className="text-muted-foreground">{m.designation}</p>
                 </li>
@@ -269,7 +269,7 @@ const Index = () => {
                 <figure key={t.id}>
                   <blockquote className="font-display text-2xl leading-snug text-primary">“{t.quote}”</blockquote>
                   <figcaption className="mt-4 flex items-center gap-3">
-                    {t.photo && <Photo src={t.photo} name={t.name} className="h-12 w-12 rounded-full" />}
+                    {t.photo && <Photo src={t.photo} name={t.name} sizes="60px" className="h-12 w-12 rounded-full" />}
                     <span><strong>{t.name}</strong>{t.role && <span className="block text-muted-foreground">{t.role}</span>}</span>
                   </figcaption>
                 </figure>
@@ -287,7 +287,7 @@ const Index = () => {
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:grid-rows-2">
               {gallery.slice(0, 5).map((g, i) => (
                 <li key={g.id} className={i === 0 ? "col-span-2 row-span-2" : ""}>
-                  <Img src={g.image} alt={g.caption} sizes={i === 0 ? "(min-width: 768px) 560px, 100vw" : "(min-width: 768px) 280px, 50vw"} className="aspect-[4/3] h-full w-full rounded-lg object-cover" />
+                  <Img src={g.image} alt={g.caption} sizes={cover(4 / 3, i === 0 ? "(min-width: 768px) 540px, 100vw" : "(min-width: 768px) 265px, 50vw")} className="aspect-[4/3] h-full w-full rounded-lg object-cover" />
                 </li>
               ))}
             </ul>

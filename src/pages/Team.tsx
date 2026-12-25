@@ -12,7 +12,7 @@ const Team = () => {
       <ul className="section wrap grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {team.map((m) => (
           <li key={m.id}>
-            <Photo src={m.photo} name={m.name} className="aspect-[4/5] w-full rounded-lg" />
+            <Photo src={m.photo} name={m.name} sizes="(min-width: 1024px) 345px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/5] w-full rounded-lg" />
             <h2 className="mt-4 text-2xl text-primary">{m.name}</h2>
             <p className="font-semibold text-muted-foreground">{m.designation}</p>
             {m.bio && <p className="mt-3">{m.bio}</p>}

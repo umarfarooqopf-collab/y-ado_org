@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { CalendarDays, MapPin } from "lucide-react";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import { formatDate, type Item, type YadoEvent } from "@/lib/site";
 
 export const EventMeta = ({ event, className = "" }: { event: YadoEvent; className?: string }) => (
@@ -25,7 +25,7 @@ const EventCard = ({ event }: { event: Item<YadoEvent> }) => (
         <Img
           src={event.images[0]}
           alt=""
-          sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+          sizes={cover(3 / 2, "(min-width: 1024px) 355px, (min-width: 640px) 50vw, 100vw")}
           className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       </div>

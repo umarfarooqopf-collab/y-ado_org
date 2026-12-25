@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { EventMeta } from "@/components/EventCard";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import NotFound from "@/pages/NotFound";
 import { useEvents, useItems, useTitle } from "@/lib/site";
 
@@ -11,7 +11,7 @@ const EventDetail = () => {
   const focus = useItems("focus").find((f) => f.slug === event?.focus);
   useTitle(event?.title ?? "Page not found");
   if (!event) return <NotFound />;
-  const [cover, ...photos] = event.images;
+  const [first, ...photos] = event.images;
   const canRegister = event.registration && upcoming.some((e) => e.id === event.id);
 
   return (
@@ -19,7 +19,7 @@ const EventDetail = () => {
       <Link to="/events" className="link">All projects and events</Link>
       <h1 className="mt-6 max-w-4xl text-4xl text-primary md:text-6xl">{event.title}</h1>
       <EventMeta event={event} className="mt-4 text-lg" />
-      {cover && <Img src={cover} alt={event.title} eager sizes="(min-width: 1152px) 1088px, 100vw" className="mt-8 max-h-[600px] w-full rounded-lg bg-secondary object-cover" />}
+      {first && <Img src={first} alt={event.title} eager sizes="(min-width: 1152px) 1088px, 100vw" className="mt-8 max-h-[600px] w-full rounded-lg bg-secondary object-cover" />}
       <div className="mt-10 grid gap-10 lg:grid-cols-[2fr_1fr]">
         <div>
           <p className="max-w-prose whitespace-pre-line text-lg">{event.description}</p>
@@ -43,7 +43,7 @@ const EventDetail = () => {
         <section className="mt-14">
           <h2 className="text-3xl text-primary">Photos</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {photos.map((p, i) => <Img key={p} src={p} alt={`${event.title}, photo ${i + 2}`} sizes="(min-width: 1024px) 350px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] w-full rounded-lg object-cover" />)}
+            {photos.map((p, i) => <Img key={p} src={p} alt={`${event.title}, photo ${i + 2}`} sizes={cover(4 / 3, "(min-width: 1024px) 355px, (min-width: 640px) 50vw, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />)}
           </div>
         </section>
       )}

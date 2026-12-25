@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { apiGet } from "@/lib/api";
+import builtIn from "@/data/images.json";
 
 // ── Content types (the same fields the admin dashboard edits) ──
 export interface Slide { image: string; caption: string }
@@ -45,7 +46,8 @@ export interface Settings {
 }
 
 interface RawItem { id: number; type: string; data: unknown; published?: number }
-interface SiteData { settings: Settings; items: RawItem[] }
+interface ImageSize { w: number; h: number }
+interface SiteData { settings: Settings; items: RawItem[]; images?: Record<string, ImageSize> }
 
 declare global {
   interface Window { __YADO__?: SiteData }
@@ -80,6 +82,10 @@ function useData() {
   if (!d) throw new Error("useData must be used inside SiteProvider");
   return d;
 }
+
+/** Full size of a photo that has sharp WebP copies: uploaded in the admin, or built into the site. */
+export const useImageSize = (src: string): ImageSize | undefined =>
+  useData().images?.[src] ?? (builtIn as Record<string, ImageSize>)[src];
 
 export const useSettings = () => useData().settings;
 

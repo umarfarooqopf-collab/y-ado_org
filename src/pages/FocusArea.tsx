@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import EventCard from "@/components/EventCard";
-import Img from "@/components/Img";
+import Img, { cover } from "@/components/Img";
 import PageHeader from "@/components/PageHeader";
 import NotFound from "@/pages/NotFound";
 import { useEvents, useItems, useTitle } from "@/lib/site";
@@ -25,7 +25,7 @@ const FocusArea = () => {
             <Link to="/volunteer/register" className="btn-line">Volunteer</Link>
           </div>
         </div>
-        {area.image && <Img src={area.image} alt="" eager className="aspect-[4/3] w-full rounded-lg object-cover" />}
+        {area.image && <Img src={area.image} alt="" eager sizes={cover(4 / 3, "(min-width: 1024px) 515px, 100vw")} className="aspect-[4/3] w-full rounded-lg object-cover" />}
       </section>
       {events.length > 0 && (
         <section className="section bg-secondary">
