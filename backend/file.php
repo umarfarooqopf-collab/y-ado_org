@@ -22,12 +22,28 @@ $f = is_string($_GET['f'] ?? null) ? $_GET['f'] : '';
 if (!preg_match('#^(?:(site|volunteers)/)?[A-Za-z0-9_-]+\.([a-z]+)$#D', $f, $m) || !isset($types[$m[2]])) refuse(403);
 if ($m[1] === '' && ($m[2] === 'pdf' || preg_match('/^cv_|_donation\./i', $f))) refuse(403);
 
-$path = UPLOAD_DIR . $f;
-if (!is_file($path)) refuse(404);
+$path  = UPLOAD_DIR . $f;
+$cache = 2592000;
+if (!is_file($path)) {
+    // A smaller WebP copy, e.g. site/img_ab12-800.webp: find its picture, make the copy if needed.
+    if (!preg_match('/^(.+)-(\d{1,5})\.webp$/D', $f, $c) || preg_match('/_donation$/i', $c[1])) refuse(404);
+    $rel = null;
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $x) {
+        if (is_file(UPLOAD_DIR . "$c[1].$x")) { $rel = "$c[1].$x"; break; }
+    }
+    $info = $rel ? imageInfo(UPLOAD_DIR . $rel) : null;
+    if (!$info || !in_array((int) $c[2], imageWidths($info['w']), true) || $c[2] !== (string) (int) $c[2]) refuse(404);
+    $path = imageSizePath($rel, (int) $c[2]);
+    if (!is_file($path) && !makeImageSizes($rel, [(int) $c[2]], $info)) {
+        $path  = UPLOAD_DIR . $rel; // cannot be resized here: the original is still sharp
+        $m[2]  = pathinfo($rel, PATHINFO_EXTENSION);
+        $cache = 3600;
+    }
+}
 $changed = filemtime($path);
 header('Content-Type: ' . $types[$m[2]]);
 header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=2592000');
+header('Cache-Control: public, max-age=' . $cache);
 header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $changed) . ' GMT');
 if (strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? '') >= $changed) {
     http_response_code(304);
