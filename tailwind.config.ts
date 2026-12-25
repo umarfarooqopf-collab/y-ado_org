@@ -82,6 +82,7 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)'
       },
       keyframes: {
+        'hero-zoom': { from: { transform: 'scale(1)' }, to: { transform: 'scale(1.07)' } },
         'accordion-down': {
           from: { height: '0' },
           to: { height: 'var(--radix-accordion-content-height)' }
@@ -163,6 +164,8 @@ const config: Config = {
         }
       },
       animation: {
+        // 3s on screen plus the 1s fade to the next photo
+        'hero-zoom': 'hero-zoom 4s linear both',
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.5s ease-out both',

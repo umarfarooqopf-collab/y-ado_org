@@ -50,18 +50,17 @@ const Index = () => {
   return (
     <>
       {/* Hero */}
-      <section className="bg-primary text-white lg:grid lg:min-h-[min(680px,calc(100dvh-76px))] lg:grid-cols-[5fr_6fr]">
-        <div className="lg:order-2">
-          <HeroSlider slides={slides} />
-        </div>
-        <div className="flex flex-col justify-center px-5 py-7 sm:px-8 sm:py-10 lg:py-16 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12">
-          <h1 className="text-[2.35rem] leading-[1.03] sm:text-6xl xl:text-[4.25rem]">{hero.title}</h1>
-          <p className="mt-5 max-w-xl text-lg text-white/90 md:text-xl">{hero.text}</p>
+      <section className="relative overflow-hidden bg-primary text-white min-[900px]:flex min-[900px]:min-h-[max(640px,min(42vw,calc(100dvh-76px)))] min-[900px]:items-center">
+        {/* From 900px the text keeps to the left of the curved photo edge */}
+        <div className="relative z-10 px-5 py-8 sm:px-8 sm:py-10 min-[900px]:w-[40%] min-[900px]:pb-12 min-[900px]:pl-[clamp(2rem,5vw,8rem)] min-[900px]:pr-0 min-[900px]:pt-28">
+          <h1 className="text-[2.35rem] leading-[1.03] sm:text-6xl min-[900px]:text-[clamp(2.1rem,3.5vw,5rem)]">{hero.title}</h1>
+          <p className="mt-5 max-w-xl text-lg text-white/90 md:text-xl min-[900px]:text-[clamp(1.0625rem,1.35vw,1.5rem)] min-[900px]:leading-normal">{hero.text}</p>
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <Link to="/donate" className="btn-red bg-[#b3121d] px-7 hover:bg-[#960d17]">Donate</Link>
             <Link to="/volunteer/register" className="btn-light px-6">Volunteer with us</Link>
           </div>
         </div>
+        <HeroSlider slides={slides} />
       </section>
 
       {/* Impact counters */}
