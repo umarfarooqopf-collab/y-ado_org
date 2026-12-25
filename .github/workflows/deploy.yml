@@ -42,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git ls-remote --exit-code origin refs/heads/deploy; then
-            git fetch origin deploy
+            git fetch origin +refs/heads/deploy:refs/remotes/origin/deploy
             git worktree add -B deploy ../site origin/deploy
           else
             git worktree add --detach ../site
