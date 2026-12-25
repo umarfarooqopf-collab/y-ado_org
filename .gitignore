@@ -1,0 +1,21 @@
+node_modules
+dist
+*.local
+*.log
+*.zip
+
+# Private: database password, uploaded CVs and receipts
+backend/config.php
+backend/uploads/*
+!backend/uploads/.htaccess
+.env*
+
+# Local only: backup of the old site and raw photos
+_originals
+Professional Picture (File responses)/
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.claude

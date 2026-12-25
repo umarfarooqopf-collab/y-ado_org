@@ -1,0 +1,18 @@
+# ============================================================
+#  YADO backend: only the API files may be opened from the web
+# ============================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /backend/
+  # Settings, helpers and data files are never public
+  RewriteRule ^(config|config\.example|db|migrate)\.php$ - [F,L]
+  RewriteRule \.(sql|json|md|log|ini|bak)$ - [F,L]
+</IfModule>
+
+<FilesMatch "^(config|config\.example|db|migrate)\.php$|\.(sql|json|md|log|ini|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
