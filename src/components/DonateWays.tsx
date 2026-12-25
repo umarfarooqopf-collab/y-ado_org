@@ -17,7 +17,7 @@ const CopyLine = ({ label, value }: { label: string; value: string }) => {
     <div className="flex items-end justify-between gap-3 border-b py-3 last:border-0">
       <div className="min-w-0">
         <dt className="text-base text-muted-foreground">{label}</dt>
-        <dd className="break-words text-lg font-semibold">{value}</dd>
+        <dd className="text-lg [overflow-wrap:anywhere] font-semibold">{value}</dd>
       </div>
       <button type="button" onClick={copy} aria-label={`Copy ${label.toLowerCase()}`} className="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded px-2 font-semibold text-leaf hover:bg-secondary">
         {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? "Copied" : "Copy"}

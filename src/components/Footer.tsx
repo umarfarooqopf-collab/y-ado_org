@@ -49,6 +49,12 @@ const Footer = () => {
           <p>© {new Date().getFullYear()} Youth Awareness and Development Organization</p>
           {about.legal && <p className="max-w-2xl md:text-right">{about.legal}</p>}
         </div>
+        <div className="wrap flex justify-center border-t border-white/15 py-2 text-base text-white/75 !max-w-7xl">
+          <a href="https://www.mediumminds.com" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center gap-3 underline-offset-4 hover:text-white hover:underline">
+            Powered by MediumMinds
+            <img src="/logos/mediumminds-light.webp" alt="" width={249} height={160} loading="lazy" className="h-8 w-auto" />
+          </a>
+        </div>
       </div>
     </footer>
   );

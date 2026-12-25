@@ -226,6 +226,21 @@ const Index = () => {
         </section>
       )}
 
+      {/* Technical partner */}
+      <section id="technical-partner" aria-labelledby="technical-partner-title">
+        <div className="wrap">
+          <div className="flex flex-col items-center gap-6 border-t py-12 text-center sm:flex-row sm:gap-10 sm:text-left">
+            <a href="https://www.mediumminds.com" target="_blank" rel="noopener noreferrer" className="shrink-0">
+              <img src="/logos/mediumminds.webp" alt="MediumMinds website (opens in a new tab)" width={480} height={318} loading="lazy" className="h-auto w-40" />
+            </a>
+            <div>
+              <h2 id="technical-partner-title" className="text-2xl text-primary md:text-3xl">Technical Partner: MediumMinds</h2>
+              <a href="https://www.mediumminds.com" target="_blank" rel="noopener noreferrer" className="link mt-1 inline-flex min-h-[44px] items-center">Visit mediumminds.com</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Team */}
       {team.length > 0 && (
         <section id="team" className="section bg-secondary">
