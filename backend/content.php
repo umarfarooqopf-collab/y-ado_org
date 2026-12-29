@@ -16,6 +16,8 @@ function publicContent(PDO $pdo): array {
     foreach ($pdo->query("SELECT k, v FROM site_settings WHERE k <> 'schema_version'") as $r) {
         $settings[$r['k']] = json_decode($r['v'], true);
     }
+    // Donations go to the YADO bank account only: older saved payment details stay private.
+    unset($settings['donate']['easypaisa_no'], $settings['donate']['easypaisa_name'], $settings['donate']['paypal_qr']);
     $items = [];
     foreach ($pdo->query('SELECT id, type, data FROM content_items WHERE published = 1 ORDER BY sort_order, id') as $r) {
         $items[] = ['id' => (int) $r['id'], 'type' => $r['type'], 'data' => json_decode($r['data'], true)];

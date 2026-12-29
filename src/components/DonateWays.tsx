@@ -26,39 +26,20 @@ const CopyLine = ({ label, value }: { label: string; value: string }) => {
   );
 };
 
-/** Bank, Easypaisa and PayPal details. Anything left empty in the admin is hidden. */
+/** YADO's bank account. Lines left empty in the admin are hidden. */
 const DonateWays = () => {
   const { donate: d } = useSettings();
+  if (!d.iban && !d.account_no) return null;
   return (
-    <div className="grid gap-5 text-foreground lg:grid-cols-[1.5fr_1fr_1fr]">
-      {(d.iban || d.account_no) && (
-        <section className="rounded-lg bg-white p-6 ring-1 ring-border">
-          <h3 className="text-2xl text-primary">Bank transfer</h3>
-          <dl className="mt-3">
-            {d.bank_name && <CopyLine label="Bank" value={d.bank_name} />}
-            {d.account_title && <CopyLine label="Account title" value={d.account_title} />}
-            {d.account_no && <CopyLine label="Account number" value={d.account_no} />}
-            {d.iban && <CopyLine label="IBAN" value={d.iban} />}
-          </dl>
-        </section>
-      )}
-      {d.easypaisa_no && (
-        <section className="rounded-lg bg-white p-6 ring-1 ring-border">
-          <h3 className="text-2xl text-primary">Easypaisa</h3>
-          <dl className="mt-3">
-            <CopyLine label="Number" value={d.easypaisa_no} />
-            {d.easypaisa_name && <CopyLine label="Name" value={d.easypaisa_name} />}
-          </dl>
-        </section>
-      )}
-      {d.paypal_qr && (
-        <section className="rounded-lg bg-white p-6 ring-1 ring-border">
-          <h3 className="text-2xl text-primary">PayPal</h3>
-          <p className="mt-3">Scan this code with your phone camera.</p>
-          <img src={d.paypal_qr} alt="PayPal QR code for donating to YADO" width={340} height={411} loading="lazy" className="mt-3 h-auto w-44" />
-        </section>
-      )}
-    </div>
+    <section className="max-w-2xl rounded-lg bg-white p-6 text-foreground ring-1 ring-border">
+      <h3 className="text-2xl text-primary">YADO bank account</h3>
+      <dl className="mt-3">
+        {d.bank_name && <CopyLine label="Bank" value={d.bank_name} />}
+        {d.account_title && <CopyLine label="Account title" value={d.account_title} />}
+        {d.account_no && <CopyLine label="Account number" value={d.account_no} />}
+        {d.iban && <CopyLine label="IBAN" value={d.iban} />}
+      </dl>
+    </section>
   );
 };
 

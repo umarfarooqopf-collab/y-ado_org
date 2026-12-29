@@ -57,7 +57,7 @@ export const contents: Record<ContentType, { title: string; one: string; text: s
     fields: [text("title", "Title", true), text("category", "Category"), { key: "date", label: "Date", kind: "date" }, long("summary", "Summary"), image("Cover picture"), { key: "pdf", label: "PDF file", kind: "pdf", hint: "Up to 20 MB" }] },
   news: { title: "News", one: "news item", text: "The news section appears on the website once there is at least one item.", name: "title", image: "image", view: "/publications",
     fields: [text("title", "Title", true), { key: "date", label: "Date", kind: "date" }, long("summary", "Short summary"), long("body", "Full text"), image()] },
-  team: { title: "Team", one: "team member", text: "The first four people are also shown on the homepage.", name: "name", image: "photo", view: "/team",
+  team: { title: "Team", one: "team member", text: "The homepage always shows Khial Zaman Orakzai, Noor Qadeem Khan, Jameela Mateen and Umar Farooq, in that order. The order here is for the Team page.", name: "name", image: "photo", view: "/team",
     fields: [text("name", "Name", true), text("designation", "Role"), long("bio", "About"), { key: "photo", label: "Photo", kind: "image" }, { key: "email", label: "Email", kind: "email" }, url("linkedin", "LinkedIn"), url("facebook", "Facebook")] },
   gallery: { title: "Gallery", one: "photo", text: "The first five photos are also shown on the homepage.", name: "caption", image: "image", view: "/gallery",
     fields: [image(), text("caption", "Caption")] },
@@ -98,7 +98,7 @@ export const settingGroups: { key: keyof Settings; title: string; text: string; 
     { key: "breakdown", label: "How the money is divided", kind: "rows", hint: "Hidden while empty. The percentages should add up to 100.", rows: [{ key: "label", label: "Area, e.g. Education" }, { key: "percent", label: "Percent, e.g. 40" }], addLabel: "Add an area" },
     { key: "annual_report", label: "Annual report", kind: "pdf", hint: "Hidden while empty" }, { key: "audit_report", label: "Audit report", kind: "pdf", hint: "Hidden while empty" },
     { key: "bank_name", label: "Bank", kind: "text" }, { key: "account_title", label: "Account title", kind: "text" }, { key: "account_no", label: "Account number", kind: "text" }, { key: "iban", label: "IBAN", kind: "text" },
-    { key: "easypaisa_no", label: "Easypaisa number", kind: "text" }, { key: "easypaisa_name", label: "Easypaisa name", kind: "text" }, { key: "paypal_qr", label: "PayPal QR code", kind: "image" }, { key: "email", label: "Email for donors", kind: "text" }] },
+    { key: "email", label: "Email for donors", kind: "text" }] },
   { key: "contact", title: "Contact and social media", text: "Empty entries are hidden on the website.", fields: [
     { key: "email", label: "Email", kind: "text" }, { key: "phone", label: "Phone", kind: "text" }, { key: "address", label: "Address", kind: "long" }, { key: "map_url", label: "Google Maps link", kind: "text" },
     ...["facebook", "instagram", "linkedin", "twitter", "youtube"].map((k): SettingField => ({ key: k, label: { facebook: "Facebook", instagram: "Instagram", linkedin: "LinkedIn", twitter: "X (Twitter)", youtube: "YouTube" }[k]!, kind: "text", hint: "Full address, starting with https://" }))] },

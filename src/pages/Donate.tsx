@@ -73,7 +73,7 @@ const Donate = () => {
 
       <section id="ways" className="section scroll-mt-20 bg-secondary">
         <div className="wrap">
-          <h2 className="h-section">Ways to donate</h2>
+          <h2 className="h-section">Donate by bank transfer</h2>
           <div className="mt-8"><DonateWays /></div>
         </div>
       </section>

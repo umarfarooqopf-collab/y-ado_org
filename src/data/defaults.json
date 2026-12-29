@@ -2,7 +2,7 @@
  "settings": {
   "hero": {
    "title": "Empowering youth for a peaceful and sustainable future",
-   "text": "YADO promotes peace, quality education, climate awareness and sustainable development, so that young people can become change makers in their own communities."
+   "text": "Young people leading change in their own communities."
   },
   "stats": {
    "items": [
@@ -76,9 +76,6 @@
    "account_title": "YOUTH AWARENESS & DEVELOPMENT ORGAN",
    "account_no": "0000670010005093",
    "iban": "PK66NRSP0000670010005093",
-   "easypaisa_no": "+92 331 4343947",
-   "easypaisa_name": "Khial Zaman",
-   "paypal_qr": "/images/paypalQR.jpg",
    "email": "donate@y-ado.org"
   },
   "contact": {
@@ -1295,7 +1292,7 @@
    "published": 1,
    "data": {
     "question": "How can I donate?",
-    "answer": "You can donate by bank transfer, Easypaisa or PayPal. The account details are on our Donate page. After paying, send us a screenshot through the form there so we can confirm it."
+    "answer": "You can donate by bank transfer. The account details are on our Donate page. After paying, send us a screenshot through the form there so we can confirm it."
    }
   },
   {

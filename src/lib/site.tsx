@@ -37,7 +37,7 @@ export interface Settings {
     title: string; text: string; uses: { title: string; text: string }[];
     breakdown: { label: string; percent: string }[]; annual_report: string; audit_report: string;
     bank_name: string; account_title: string; account_no: string; iban: string;
-    easypaisa_no: string; easypaisa_name: string; paypal_qr: string; email: string;
+    email: string;
   };
   contact: {
     email: string; phone: string; address: string; map_url: string;

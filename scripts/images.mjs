@@ -19,8 +19,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
 const MANIFEST = path.join(ROOT, "src/data/images.json");
 const BACKUP = path.join(ROOT, "_originals/live-site-backup-2026-12-25");
-// Logos and the QR code stay exactly as they are.
-const SKIP = /^(logos|lovable-uploads)\/|(^|\/)(logo|paypalQR|ela|share)\.\w+$/;
+// Logos stay exactly as they are.
+const SKIP = /^(logos|lovable-uploads)\/|(^|\/)(logo|ela|share)\.\w+$/;
 
 const old = JSON.parse(fs.readFileSync(MANIFEST, "utf8"));
 const only = process.argv.slice(2);
