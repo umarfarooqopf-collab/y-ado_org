@@ -28,13 +28,26 @@ const SectionHead = ({ title, text, more }: { title: string; text?: string; more
   </div>
 );
 
+/**
+ * People on the homepage, in this order. The Team page keeps the order set in the admin.
+ * Found by name; the id still finds them after a name is corrected in the admin.
+ */
+const HOME_TEAM = [
+  { name: "Khial Zaman Orakzai", id: 108 },
+  { name: "Noor Qadeem Khan", id: 112 },
+  { name: "Jameela Mateen", id: 120 },
+  { name: "Umar Farooq", id: 113 },
+];
+const plain = (name: string) => name.trim().replace(/\s+/g, " ").toLowerCase();
+
 const Index = () => {
   useTitle();
   const { hero, stats, about, donate, contact } = useSettings();
   const slides = useItems("slide");
   const focus = useItems("focus");
   const partners = useItems("partner");
-  const team = useItems("team");
+  const everyone = useItems("team");
+  const team = HOME_TEAM.flatMap((p) => everyone.find((m) => plain(m.name) === plain(p.name)) ?? everyone.find((m) => m.id === p.id) ?? []);
   const testimonials = useItems("testimonial");
   const gallery = useItems("gallery");
   const publications = useItems("publication");
@@ -51,13 +64,16 @@ const Index = () => {
     <>
       {/* Hero */}
       <HeroSlider slides={slides}>
-        <h1 className="max-w-[900px] text-[clamp(34px,4.5vw,68px)] font-normal leading-[1.1] motion-safe:animate-fade-in-up">
-          {hero.title.split(/(\bEmpowering\b)/).map((part, i) => (part === "Empowering" ? <strong key={i} className="font-bold text-[#fcc419]">{part}</strong> : part))}
+        <p className="text-[clamp(13px,4vw,16px)] font-semibold motion-safe:animate-fade-in-up">Peace • Education • Justice • Development</p>
+        <h1 className="relative isolate mt-4 text-[clamp(36px,4.6vw,72px)] leading-[1.05] text-white [animation-delay:100ms] motion-safe:animate-fade-in-up">
+          {hero.title.split(/(peaceful and sustainable)/i).map((part, i) =>
+            i % 2 ? <span key={i} className="relative -z-10 bg-[linear-gradient(#e81820,#e81820)] bg-[length:100%_88%] bg-center bg-no-repeat box-decoration-clone px-[0.14em]">{part}</span> : part,
+          )}
         </h1>
-        <p className="mt-5 max-w-[640px] text-lg text-white/95 [text-wrap:pretty] [animation-delay:150ms] motion-safe:animate-fade-in-up md:text-xl">{hero.text}</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3 [animation-delay:300ms] motion-safe:animate-fade-in-up sm:mt-9">
-          <Link to="/donate" className="btn-red bg-[#b3121d] px-7 hover:bg-[#960d17]">Donate</Link>
-          <Link to="/volunteer/register" className="btn-light px-6">Volunteer with us</Link>
+        <p className="mt-5 max-w-[480px] text-[19px] leading-normal [animation-delay:200ms] motion-safe:animate-fade-in-up">{hero.text}</p>
+        <div className="mt-7 flex flex-col gap-3 [animation-delay:300ms] motion-safe:animate-fade-in-up sm:flex-row">
+          <Link to="/donate" className="btn rounded-[6px] border-2 border-[#e81820] bg-[#e81820] px-8 text-white hover:border-white hover:bg-white hover:text-[#006838]">Donate</Link>
+          <Link to="/volunteer/register" className="btn rounded-[6px] border-2 border-white px-6 text-white hover:bg-white hover:text-[#006838]">Volunteer with us</Link>
         </div>
       </HeroSlider>
 
@@ -181,7 +197,7 @@ const Index = () => {
           <div className="self-start rounded-lg bg-white p-6 text-foreground md:p-9">
             <h3 className="text-2xl text-primary">How to donate</h3>
             <ol className="mt-4 space-y-4">
-              {["Send your gift by bank transfer, Easypaisa or PayPal.", "Take a screenshot of the payment.", "Send it to us with the short form on the Donate page, so we can confirm it."].map((t, i) => (
+              {["Send your gift by bank transfer to the YADO account.", "Take a screenshot of the payment.", "Send it to us with the short form on the Donate page, so we can confirm it."].map((t, i) => (
                 <li key={t} className="flex gap-4">
                   <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary font-display text-xl font-bold text-primary">{i + 1}</span>
                   <span className="pt-1">{t}</span>
@@ -244,7 +260,7 @@ const Index = () => {
           <Reveal className="wrap">
             <SectionHead title="The people behind YADO" more={<More to="/team">Meet the whole team</More>} />
             <ul className="grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
-              {team.slice(0, 4).map((m) => (
+              {team.map((m) => (
                 <li key={m.id}>
                   <Photo src={m.photo} name={m.name} sizes="(min-width: 1024px) 260px, 50vw" className="aspect-[4/5] w-full rounded-lg !bg-white" />
                   <h3 className="mt-3 text-xl text-primary">{m.name}</h3>

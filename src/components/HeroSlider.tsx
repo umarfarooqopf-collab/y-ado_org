@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Img from "@/components/Img";
 import type { Item, Slide } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const control =
-  "flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white hover:text-primary focus-visible:outline-white";
+/** Only the small arrow is visible; the whole 44px square can be clicked. */
+const arrow =
+  "absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center text-white [filter:drop-shadow(0_0_2px_#000)_drop-shadow(0_0_5px_rgba(0,0,0,0.8))] focus-visible:-outline-offset-2 focus-visible:outline-white";
 
 /** Torn paper, drawn in a 1440 x 60 box. The back layer is see-through, like the fibres of the paper. */
 const TORN_BACK =
@@ -17,84 +18,87 @@ const TORN =
 const HeroSlider = ({ slides, children }: { slides: Item<Slide>[]; children: ReactNode }) => {
   const count = slides.length;
   // "prev" stays fully visible under the new photo until that one has faded in.
-  const [{ index, prev }, setShown] = useState({ index: 0, prev: -1 });
+  const [{ index, prev, clicked }, setShown] = useState({ index: 0, prev: -1, clicked: false });
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(new Set());
-  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [still] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const touchX = useRef(0);
 
-  const show = useCallback((dir: 1 | -1) => setShown((s) => ({ index: (s.index + dir + count) % count, prev: s.index })), [count]);
-  const go = (dir: 1 | -1) => {
-    setPlaying(false);
-    show(dir);
-  };
+  const show = (step: 1 | -1, byClick: boolean) =>
+    setShown((s) => ({ index: (s.index + step + count) % count, prev: s.index, clicked: byClick }));
 
-  const next = (index + 1) % count;
-  const ready = loaded.has(next); // on a slow connection, wait for the photo
+  // Every change of photo, also by click, starts a new 3 seconds.
+  const ready = loaded.has((index + 1) % count); // on a slow connection, wait for the photo
   useEffect(() => {
-    if (!playing || !ready || count < 2) return;
-    const t = setTimeout(() => show(1), 3000);
+    if (still || !ready || count < 2) return;
+    const t = setTimeout(() => show(1, false), 3000);
     return () => clearTimeout(t);
-  }, [playing, ready, count, index, show]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- show only depends on count
+  }, [still, ready, count, index]);
 
-  const near = [index, prev, ...(loaded.has(index) ? [next, (index - 1 + count) % count] : [])];
   const done = (i: number) => setLoaded((l) => (l.has(i) ? l : new Set(l).add(i)));
 
   return (
     <section
-      className="relative isolate flex min-h-[max(560px,calc(100vh-77px))] touch-pan-y flex-col overflow-hidden bg-[#02331a] text-white supports-[height:100svh]:min-h-[max(560px,calc(100svh-77px))]"
+      className="relative isolate flex min-h-[max(560px,calc(100vh-77px))] touch-pan-y flex-col overflow-hidden bg-[#00321b] text-white supports-[height:100svh]:min-h-[max(560px,calc(100svh-77px))]"
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         const moved = e.changedTouches[0].clientX - touchX.current;
-        if (count > 1 && Math.abs(moved) > 50) go(moved < 0 ? 1 : -1);
+        if (count > 1 && Math.abs(moved) > 50) show(moved < 0 ? 1 : -1, true);
       }}
     >
       <div role="group" aria-roledescription="carousel" aria-label="Photos of our work" className="absolute inset-0 -z-10 overflow-hidden">
-        {slides.map((s, i) => (near.includes(i) || loaded.has(i)) && (
+        {slides.map((s, i) => (
           <div
             key={s.id}
             aria-hidden={i !== index}
             onTransitionEnd={() => i === index && setShown((p) => ({ ...p, prev: -1 }))}
             className={cn(
               "absolute inset-0",
-              i === index ? "z-[2] opacity-100 transition-opacity duration-1000" : i === prev ? "z-[1] opacity-100" : "opacity-0",
+              i === index ? cn("z-[2] opacity-100 transition-opacity", clicked ? "duration-300" : "duration-1000") : i === prev ? "z-[1] opacity-100" : "opacity-0",
             )}
           >
-            <Img
-              src={s.image}
-              alt={s.caption}
-              eager={i === 0}
-              onLoad={() => done(i)}
-              onError={() => done(i)}
-              // Phones get half the pixels: enough behind the dark layer, and much less data
-              sizes={(r) => `(max-width: 767px) max(100vw, ${Math.round(50 * r)}vh), max(100vw, ${Math.round(100 * r)}vh)`}
-              className={cn("h-full w-full object-cover", (i === index || i === prev) && "motion-safe:animate-hero-zoom", !playing && "[animation-play-state:paused]")}
-            />
+            <div className={cn("absolute inset-0", (i === index || i === prev) && "motion-safe:animate-hero-zoom")}>
+              {/* Tiny copy (about 20 KB): a click shows the new photo at once, the sharp one then covers it */}
+              <Img src={s.image} alt="" sizes="1px" className="absolute inset-0 h-full w-full object-cover" />
+              {(i === index || i === prev || loaded.size > 0) && (
+                <Img
+                  src={s.image}
+                  alt={s.caption}
+                  eager={i === 0}
+                  onLoad={() => done(i)}
+                  onError={() => done(i)}
+                  // Phones get half the pixels: enough behind the dark layer, and much less data
+                  sizes={(r) => `(max-width: 767px) max(100vw, ${Math.round(50 * r)}vh), max(100vw, ${Math.round(100 * r)}vh)`}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+            </div>
           </div>
         ))}
-        <div className="absolute inset-0 z-[3] bg-[rgba(0,0,0,0.6)]" />
+        {/* Green behind the text: from the bottom on phones and tablets, from the left on wide screens */}
+        <div className="absolute inset-0 z-[3] bg-[linear-gradient(to_top,rgba(0,50,27,0.95)_0%,rgba(0,50,27,0.82)_640px,rgba(0,50,27,0.15)_860px)] sm:bg-[linear-gradient(to_top,rgba(0,50,27,0.95)_0%,rgba(0,50,27,0.85)_60%,rgba(0,50,27,0.15)_100%)] lg:bg-[linear-gradient(to_top,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.6)_20%,transparent_45%),linear-gradient(to_right,rgba(0,50,27,0.92)_0%,rgba(0,50,27,0.85)_36%,rgba(0,50,27,0.55)_50%,transparent_65%)]" />
       </div>
 
-      <div className="flex flex-1 flex-col items-center justify-center px-5 pb-8 pt-12 text-center sm:px-8">{children}</div>
+      {/* Same width and padding as the navbar, so the text starts exactly under the logo */}
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pt-16 sm:px-8">
+        <div className="max-w-[640px]">{children}</div>
+      </div>
 
       {count > 0 && (
-        <div role="group" aria-label="Slideshow controls" className="mx-auto flex min-h-[44px] w-full max-w-7xl items-center justify-between gap-4 px-5 pb-2 sm:px-8">
-          <p className="text-base leading-snug" aria-live={playing ? "off" : "polite"}>
-            {slides[index]?.caption}
-          </p>
-          {count > 1 && (
-            <div className="flex shrink-0 gap-2">
-              <button type="button" className={control} onClick={() => go(-1)} aria-label="Previous photo">
-                <ChevronLeft size={22} />
-              </button>
-              <button type="button" className={control} onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause the slideshow" : "Play the slideshow"}>
-                {playing ? <Pause size={18} /> : <Play size={18} />}
-              </button>
-              <button type="button" className={control} onClick={() => go(1)} aria-label="Next photo">
-                <ChevronRight size={22} />
-              </button>
-            </div>
-          )}
-        </div>
+        <p className="mx-auto mt-6 max-w-[640px] px-5 pb-2 text-center text-base leading-snug [text-shadow:0_1px_4px_rgba(0,0,0,0.7)]" aria-live={clicked ? "polite" : "off"}>
+          {slides[index]?.caption}
+        </p>
+      )}
+
+      {count > 1 && (
+        <>
+          <button type="button" className={cn(arrow, "left-0 justify-start pl-px sm:pl-1.5 xl:pl-3")} onClick={() => show(-1, true)} aria-label="Previous photo">
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <button type="button" className={cn(arrow, "right-0 justify-end pr-px sm:pr-1.5 xl:pr-3")} onClick={() => show(1, true)} aria-label="Next photo">
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </>
       )}
 
       {/* Never narrower than drawn, so the edge keeps its shape on phones */}
